@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1f3a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Trener i podopieczny</title>
+<style>
+:root{--bg:#0b1f3a;--card:#13294b;--card2:#1c3868;--tx:#eaf0fa;--mut:#8fa3c4;--ac:#4da3ff;--ok:#3ecf8e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top) 0 calc(80px + env(safe-area-inset-bottom))}
+.wrap{max-width:560px;margin:0 auto;padding:12px}
+header{display:flex;align-items:center;gap:8px;padding:8px 0}
+header h1{flex:1;font-size:20px;margin:0}
+.card{background:var(--card);border-radius:14px;padding:14px;margin:10px 0}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+label{display:block;color:var(--mut);font-size:13px;margin:10px 0 4px}
+input,select,textarea{width:100%;background:var(--bg);color:var(--tx);border:1px solid var(--card2);border-radius:10px;padding:11px;font:inherit}
+button{background:var(--ac);color:#04162b;border:0;border-radius:12px;padding:12px 16px;font:inherit;font-weight:600;width:100%;margin-top:12px}
+button.alt{background:var(--card2);color:var(--tx)}
+button.ghost{background:none;color:var(--ac);width:auto;margin:0;padding:6px 10px}
+.land{min-height:100vh;display:flex;flex-direction:column;justify-content:center;gap:16px;padding:24px;text-align:center}
+.land h1{font-size:30px;margin:0}
+.big{padding:48px 16px;font-size:26px;border-radius:22px;margin:0}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}
+.stat{background:var(--card);border-radius:14px;padding:12px;text-align:center;color:var(--mut);font-size:13px}
+.stat b{display:block;color:var(--tx);font-size:24px}
+.tabs{display:flex;gap:6px}
+.tab{margin:0;padding:10px;background:var(--card);color:var(--mut)}
+.tab.on{background:var(--ac);color:#04162b}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+nav button{background:none;color:var(--mut);margin:0;padding:6px;font-size:12px}
+nav button.on{color:var(--ac)}
+nav span{display:block;font-size:20px}
+.ex{margin-top:10px}
+.set{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 0;color:var(--mut);font-size:14px}
+.in{display:flex;gap:6px}
+.in input{width:72px;padding:7px}
+.srow{margin-top:10px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;margin-top:10px}
+.cal i{font-style:normal;padding:8px 0;border-radius:8px;font-size:14px}
+.cal i.on{background:var(--ok);color:#04162b;font-weight:700}
+.cal u{text-decoration:none;color:var(--mut);font-size:12px}
+.exsel{display:flex;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--card2);border-radius:10px;padding:8px 10px}
+.exsel img{width:34px;height:64px;object-fit:cover;border-radius:6px;flex:none}
+.exh{display:flex;align-items:center;gap:8px}
+.exh svg{width:22px;height:42px}
+.exh img{width:22px;height:42px;object-fit:cover;border-radius:4px}
+.opt{display:flex;align-items:center;gap:10px;text-align:left;font-weight:400;padding:8px 10px;margin:6px 0 0}
+.pick input{margin-top:8px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}
+.badge{background:var(--ok);color:#04162b;border-radius:8px;padding:2px 6px;font-size:12px;font-weight:600}
+h3{margin:16px 0 4px;font-size:16px;color:var(--mut)}
+.tab{font-size:14px;padding:10px 2px}
+.tbl{overflow-x:auto;margin-top:8px}
+.tbl table{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th,.tbl td{padding:6px 8px;text-align:right;border-bottom:1px solid var(--card2);white-space:nowrap}
+.tbl th:first-child,.tbl td:first-child{text-align:left;white-space:normal}
+.tbl th{color:var(--mut);font-weight:600}
+.tbl tr.tot td{font-weight:700;border-top:2px solid var(--card2)}
+.tbl tr.tg td{color:var(--mut)}
+.tbl .ghost{padding:2px 6px}
+.set{flex-wrap:wrap}
+.in input{width:62px}
+.chk{display:flex;align-items:center;gap:8px;color:var(--tx);font-size:14px;margin:8px 0}
+.chk input{width:auto}
+.timer{display:flex;align-items:center;gap:8px;margin-top:8px}
+.timer span{font-size:28px;font-weight:700;flex:1}
+.timer button{margin:0;width:auto}
+.danger{color:#ff6b6b}
+.cal i.pl{box-shadow:inset 0 0 0 2px var(--ac)}
+.g4 button{padding:10px 4px;font-size:14px}
+.cal i[onclick]{cursor:pointer}
+.cal i.sel{box-shadow:0 0 0 2px var(--tx)}
+details.card summary{font-weight:600;cursor:pointer}
+.pmrow{display:flex;gap:6px;margin-top:8px;align-items:center}
+.pmrow>*{flex:1;min-width:0}
+.pmrow button{flex:none;width:auto;margin:0}
+.row .dname{flex:1;font-weight:600}
+.small{font-size:13px}.mut{color:var(--mut)}.note{white-space:pre-wrap}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+// ====== WKLEJ SWOJE DANE Z SUPABASE (Project Settings → API) ======
+const SUPABASE_URL = 'https://iyryjmtktxbyzgqtarqu.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_BtUuiLLhtyO4cDdTFf4lbA_QJv4YhUx';
+// ==================================================================
+
+let sb = null;
+try { sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY); } catch (e) { console.error(e); }
+const app = document.getElementById('app');
+const $ = id => document.getElementById(id);
+const S = {role:null, uid:null, prof:null, clients:[], cl:null, tab:'workouts', ex:[], w:[], notes:[], meas:[], cal:0};
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num = v => { v = (v ?? '').toString().replace(',', '.').trim(); return v === '' ? null : Number(v); };
+const iso = d => d.toLocaleDateString('sv-SE');
+const err = e => { if (e) { alert(e.message); return true; } return false; };
+const head = (t, back) => `<header>${back ? `<button class="ghost" onclick="${back}">←</button>` : ''}<h1>${t}</h1>${S.uid ? '<button class="ghost" onclick="logout()">Wyloguj</button>' : ''}</header>`;
+const loadW = async id => (await sb.from('workouts').select('*,sets(*,exercises(*))').eq('client_id', id).order('workout_date', {ascending:false})).data || [];
+const loadM = async id => (await sb.from('measurements').select('*').eq('client_id', id).order('measured_on', {ascending:false})).data || [];
+const loadP = async id => (await sb.from('plan_days').select('*,plan_items(*,exercises(*))').eq('client_id', id).order('position')).data || [];
+const sortedItems = d => [...(d.plan_items || [])].sort((a, b) => a.position - b.position);
+const rr = (a, b) => a == null ? '–' : (b != null && b !== a ? `${a}–${b}` : `${a}`);
+const rng = v => { const m = (v || '').toString().replace(/\s/g, '').match(/^(\d+)(?:[-–](\d+))?$/); return m ? [+m[1], m[2] ? +m[2] : null] : [null, null]; };
+const GROUPS = ['Klatka','Plecy','Barki','Biceps','Triceps','Przedramiona','Czworogłowe','Dwugłowe','Pośladki','Łydki','Brzuch','Całe ciało','Cardio'];
+const customForm = v => `<div class="card"><p class="mut small">Nie ma takiego ćwiczenia w bibliotece. Dodaj własne:</p><select class="cg">${GROUPS.map(g => `<option>${g}</option>`).join('')}</select><label class="chk"><input type="checkbox" class="ct"> Ćwiczenie na czas (minuty i sekundy)</label><label class="chk"><input type="checkbox" class="c2"> Dwie hantle (kg jednej hantli liczone x2)</label><button class="alt" onclick="addCustomEx(this)">Dodaj „${esc(v.trim())}”</button></div>`;
+async function addCustomEx(b) {
+  const box = b.closest('.pick'), name = box.querySelector('input').value.trim();
+  const g = box.querySelector('.cg').value, timed = box.querySelector('.ct').checked || g === 'Cardio';
+  const { data, error } = await sb.from('exercises').insert({ name, muscle_group: g, timed, weight_mult: box.querySelector('.c2').checked ? 2 : 1 }).select().single();
+  if (err(error)) return;
+  S.ex.push(data); S.ex.sort((x, y) => x.muscle_group.localeCompare(y.muscle_group) || x.name.localeCompare(y.name));
+  const row = b.closest('.srow'); row.dataset.ex = data.id; row.querySelector('.exsel').innerHTML = exLabel(data); box.hidden = true; syncKind(row);
+}
+const loadN = async id => (await sb.from('nutrition_targets').select('*').eq('client_id', id).order('valid_from', {ascending:false}).order('created_at', {ascending:false})).data || [];
+const loadML = async id => (await sb.from('nutrition_logs').select('*').eq('client_id', id).order('logged_on', {ascending:false}).order('created_at', {ascending:false})).data || [];
+const fmtT = sec => sec == null ? '–' : `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+const fmtHMS = sec => [Math.floor(sec / 3600), Math.floor(sec % 3600 / 60), sec % 60].map(x => String(x).padStart(2, '0')).join(':');
+const parseT = (m, sc) => { const a = num(m), b = num(sc); return a == null && b == null ? null : Math.round((a || 0) * 60 + (b || 0)); };
+const isDone = s => s.reps != null || s.duration_sec != null;
+const setRes = s => s.exercises?.timed ? fmtT(s.duration_sec) : `${s.reps}×${s.weight_kg ?? 0}`;
+const planTxt = s => s.exercises?.timed ? fmtT(s.planned_duration_sec) : `${rr(s.planned_reps, s.planned_reps_max)} × ${s.planned_weight_kg ?? '–'} kg`;
+function setInputs(s, auto) {
+  const oc = auto ? ' onchange="saveSet(this)"' : '', d = s.duration_sec;
+  const del = `<button class="ghost" onclick="copySet('${s.id}',this)">⧉</button><button class="ghost" onclick="delSet('${s.id}')">✕</button>`;
+  if (s.exercises?.timed) return `<span class="in"><input data-s="${s.id}" data-f="min" value="${d != null ? Math.floor(d / 60) : ''}" placeholder="min" inputmode="numeric"${oc}><input data-s="${s.id}" data-f="sec" value="${d != null ? d % 60 : ''}" placeholder="sek" inputmode="numeric"${oc}><button class="ghost" data-tm="${s.id}"${auto ? ' data-auto="1"' : ''} onclick="toggleTm(this)">▶</button>${del}</span>`;
+  return `<span class="in"><input data-s="${s.id}" data-f="reps" value="${s.reps ?? ''}" placeholder="powt." inputmode="numeric"${oc}><input data-s="${s.id}" data-f="weight_kg" value="${s.weight_kg ?? ''}" placeholder="kg" inputmode="decimal"${oc}>${del}</span>`;
+}
+const grp = w => { const g = {}; [...(w.sets || [])].sort((a, b) => a.set_number - b.set_number).forEach(s => (g[s.exercises?.name || '?'] ??= []).push(s)); return g; };
+const vol = w => (w.sets || []).reduce((a, s) => a + (s.reps != null && s.weight_kg != null ? s.reps * s.weight_kg * (s.exercises?.weight_mult || 1) : 0), 0);
+
+// ---------- START ----------
+(async () => {
+  if (!sb) return landing();
+  const { data: { session } } = await sb.auth.getSession();
+  session ? afterLogin(session.user.id) : landing();
+})();
+
+function landing() {
+  S.role = null; S.uid = null;
+  app.innerHTML = `<div class="land"><h1>Trener i podopieczny</h1><p class="mut">Kim jesteś?</p>${sb ? '' : '<p class="card small">Brak połączenia z Supabase. Wklej Project URL i klucz na górze pliku i otwórz stronę z GitHub Pages.</p>'}<button class="big" onclick="authScreen('trainer')">Trener</button><button class="big alt" onclick="authScreen('client')">Podopieczny</button></div>`;
+}
+
+function authScreen(r) {
+  if (!sb) return alert('Najpierw wklej Project URL i klucz Supabase na górze pliku.');
+  S.role = r;
+  app.innerHTML = `<div class="wrap">${head(r === 'trainer' ? 'Panel trenera' : 'Panel podopiecznego', 'landing()')}<div class="card"><label>E-mail</label><input id="em" type="email" autocomplete="email"><label>Hasło</label><input id="pw" type="password" autocomplete="current-password"><label>Pseudonim (tylko przy zakładaniu konta)</label><input id="nk"><button onclick="login()">Zaloguj</button><button class="alt" onclick="signup()">Załóż konto</button></div></div>`;
+}
+
+async function login() {
+  const { data, error } = await sb.auth.signInWithPassword({ email: $('em').value.trim(), password: $('pw').value });
+  if (err(error)) return;
+  afterLogin(data.user.id);
+}
+async function signup() {
+  const { data, error } = await sb.auth.signUp({ email: $('em').value.trim(), password: $('pw').value, options: { data: { role: S.role, nickname: $('nk').value.trim() } } });
+  if (err(error)) return;
+  if (!data.session) return alert('Konto utworzone. Potwierdź e-mail i zaloguj się.');
+  afterLogin(data.user.id);
+}
+async function logout() { await sb.auth.signOut(); landing(); }
+
+async function afterLogin(uid) {
+  S.uid = uid;
+  const { data: p } = await sb.from('profiles').select('*').eq('id', uid).single();
+  if (!p) { await sb.auth.signOut(); return landing(); }
+  if (S.role && p.role !== S.role) {
+    alert('To konto jest typu: ' + (p.role === 'trainer' ? 'trener' : 'podopieczny') + '. Wybierz właściwy przycisk.');
+    await sb.auth.signOut(); return landing();
+  }
+  S.prof = p; S.role = p.role;
+  S.ex = (await sb.from('exercises').select('*').order('muscle_group').order('name')).data || [];
+  p.role === 'trainer' ? trainerHome() : clientHome();
+}
+
+// ---------- TRENER ----------
+async function trainerHome() {
+  S.clients = (await sb.from('clients').select('*').order('created_at', {ascending:false})).data || [];
+  app.innerHTML = `<div class="wrap">${head('Moi podopieczni')}<div class="card"><label>Nowy podopieczny</label><input id="cn" placeholder="Imię i nazwisko"><button onclick="addClient()">Dodaj</button></div>${S.clients.map(c => `<div class="card row" onclick="openClient('${c.id}')"><div><b>${esc(c.full_name)}</b><div class="mut small">${c.user_id ? 'Konto połączone' : 'Kod dla podopiecznego: <b>' + c.invite_code + '</b>'}</div></div><span>›</span></div>`).join('') || '<p class="mut">Nie masz jeszcze podopiecznych. Dodaj pierwszego powyżej.</p>'}</div>`;
+}
+async function addClient() {
+  const n = $('cn').value.trim(); if (!n) return;
+  const { error } = await sb.from('clients').insert({ trainer_id: S.uid, full_name: n });
+  if (!err(error)) trainerHome();
+}
+async function openClient(id) {
+  S.cl = S.clients.find(c => c.id === id); S.tab = 'plan'; S.tcal = 0; S.tday = iso(new Date());
+  const [w, n, m, p, nu, ml] = await Promise.all([loadW(id), sb.from('trainer_notes').select('*').eq('client_id', id).order('created_at', {ascending:false}), loadM(id), loadP(id), loadN(id), loadML(id)]);
+  S.w = w; S.notes = n.data || []; S.meas = m; S.p = p; S.nut = nu; S.meals = ml;
+  drawDetail();
+}
+function drawDetail() {
+  const t = S.tab;
+  const tabs = [['plan','Plan'],['workouts','Treningi'],['notes','Notatki'],['body','Pomiary'],['diet','Dieta']].map(([k, l]) => `<button class="tab ${t === k ? 'on' : ''}" onclick="S.tab='${k}';drawDetail()">${l}</button>`).join('');
+  app.innerHTML = `<div class="wrap">${head(esc(S.cl.full_name), 'trainerHome()')}<div class="tabs">${tabs}</div>${t === 'plan' ? planEditHTML() : t === 'workouts' ? trainerWorkouts() : t === 'notes' ? notesHTML() : t === 'diet' ? dietHTML() : bodyHTML()}<button class="alt danger" onclick="delClient()">Usuń podopiecznego</button></div>`;
+  if (t === 'workouts') { addRow(); pmAdd(); }
+}
+const HL = {Klatka:[[20,27,20,12]],Plecy:[[19,27,7,24],[34,27,7,24]],Barki:[[9,23,10,10],[41,23,10,10]],Biceps:[[12,34,5,14],[43,34,5,14]],Triceps:[[8,34,4,14],[48,34,4,14]],Przedramiona:[[8,49,9,13],[43,49,9,13]],Czworogłowe:[[19,64,10,26],[31,64,10,26]],Dwugłowe:[[25,66,4,24],[31,66,4,24]],Pośladki:[[19,56,22,9]],Łydki:[[19,92,10,16],[31,92,10,16]],Brzuch:[[23,40,14,20]],Cardio:[[26,30,8,8]]};
+function fig(g) {
+  const hl = (HL[g] || []).map(([x, y, w, h]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="#4da3ff"/>`).join('');
+  return `<svg viewBox="0 0 60 112" width="34" height="64"><g fill="${g === 'Całe ciało' ? '#4da3ff' : '#2a4a80'}"><circle cx="30" cy="12" r="9"/><rect x="18" y="24" width="24" height="38" rx="8"/><rect x="8" y="24" width="10" height="38" rx="5"/><rect x="42" y="24" width="10" height="38" rx="5"/><rect x="19" y="62" width="10" height="46" rx="5"/><rect x="31" y="62" width="10" height="46" rx="5"/></g>${hl}</svg>`;
+}
+const thumb = e => e ? (e.image_url ? `<img src="${esc(e.image_url)}" alt="">` : fig(e.muscle_group)) : '';
+const exLabel = e => e ? `${thumb(e)}<span style="flex:1"><b>${esc(e.name)}</b><div class="mut small">${esc(e.muscle_group)}${e.equipment ? ', ' + esc(e.equipment) : ''}${e.weight_mult === 2 ? ', kg = jedna hantla (liczone x2)' : ''}</div></span><span class="mut">▾</span>` : 'Wybierz ćwiczenie';
+const norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ł/g, 'l');
+function openPick(el) {
+  const p = el.nextElementSibling; p.hidden = !p.hidden;
+  if (!p.hidden) { const i = p.querySelector('input'); i.value = ''; p.querySelector('.res').innerHTML = ''; i.focus(); }
+}
+function filterPick(inp) {
+  const w = norm(inp.value).split(/\s+/).filter(Boolean), box = inp.nextElementSibling;
+  if (!w.length) { box.innerHTML = ''; return; }
+  const r = S.ex.filter(e => { e._n ??= norm(e.name + ' ' + e.muscle_group + ' ' + (e.equipment || '')); return w.every(x => e._n.includes(x)); }).slice(0, 12);
+  box.innerHTML = r.map(e => `<button class="alt opt" data-id="${e.id}" onclick="choose(this)">${exLabel(e).replace('▾', '')}</button>`).join('') || customForm(inp.value);
+}
+function choose(b) {
+  const row = b.closest('.srow'); row.dataset.ex = b.dataset.id;
+  row.querySelector('.exsel').innerHTML = exLabel(S.ex.find(e => e.id === b.dataset.id));
+  row.querySelector('.pick').hidden = true; syncKind(row);
+}
+function trainerWorkouts() {
+  return trainerCal() + '<div id="dayview">' + dayHTML() + '</div>' + planManyHTML() +
+    `<details class="card"><summary>Dodaj wykonany trening ręcznie</summary><label>Data</label><input id="wd" type="date" value="${S.tday}"><label>Godzina</label><input id="wh" type="time"><label>Tytuł</label><input id="wt" placeholder="np. Góra A"><p class="mut small">W każdej serii: plan i wynik (powtórzenia i kg albo minuty i sekundy). Wynik możesz uzupełnić później.</p><div id="rows"></div><button class="alt" onclick="addRow()">+ seria</button><button onclick="saveWorkout()">Zapisz trening</button></details>`;
+}
+function addRow() {
+  const rs = document.querySelectorAll('.srow'); const last = rs[rs.length - 1];
+  const sel = last ? last.dataset.ex : S.ex[0]?.id;
+  const cur = S.ex.find(e => e.id === sel);
+  const d = document.createElement('div'); d.className = 'srow'; d.dataset.ex = sel || '';
+  d.innerHTML = `<div class="exsel" onclick="openPick(this)">${exLabel(cur)}</div><div class="pick" hidden><input placeholder="Szukaj ćwiczenia (np. wyciskanie, plecy, hantle)" oninput="filterPick(this)"><div class="res"></div></div><div class="g4"><input placeholder="plan powt. (8-12)"><input placeholder="plan kg" inputmode="decimal"><input placeholder="powt." inputmode="numeric"><input placeholder="kg" inputmode="decimal"></div>`;
+  $('rows').appendChild(d); syncKind(d);
+}
+async function saveWorkout() {
+  const rows = [...document.querySelectorAll('.srow')];
+  const { data: w, error } = await sb.from('workouts').insert({ client_id: S.cl.id, workout_date: $('wd').value, workout_time: $('wh').value || null, title: $('wt').value.trim() || null }).select().single();
+  if (err(error)) return;
+  S.tday = w.workout_date;
+  const cnt = {};
+  const sets = rows.map(r => {
+    const i = r.querySelectorAll('.g4 input'), ex = r.dataset.ex, t = !!S.ex.find(e => e.id === ex)?.timed;
+    cnt[ex] = (cnt[ex] || 0) + 1;
+    const o = { workout_id: w.id, exercise_id: ex, set_number: cnt[ex] };
+    if (t) { o.planned_duration_sec = parseT(i[0].value, i[1].value); o.duration_sec = parseT(i[2].value, i[3].value); }
+    else { o.planned_reps = rng(i[0].value)[0]; o.planned_reps_max = rng(i[0].value)[1]; o.planned_weight_kg = num(i[1].value); o.reps = num(i[2].value); o.weight_kg = num(i[3].value); }
+    return o;
+  });
+  if (sets.length) { const { error: e2 } = await sb.from('sets').insert(sets); if (err(e2)) return; }
+  S.w = await loadW(S.cl.id); drawDetail();
+}
+function workoutCard(w) {
+  return `<div class="card" data-w="${w.id}"><div class="row"><b>${w.workout_date}${w.workout_time ? ' ' + w.workout_time.slice(0, 5) : ''} ${esc(w.title || '')}${w.status === 'planned' ? ' <span class="badge" style="background:var(--ac)">zaplanowany</span>' : ''}${w.source === 'client' ? ' <span class="badge">od podopiecznego</span>' : ''}${w.total_sec ? ' <span class="mut small">' + fmtHMS(w.total_sec) + '</span>' : ''}</b><button class="ghost" onclick="delW('${w.id}')">Usuń</button></div><div class="g2"><div><label>Data</label><input type="date" class="wm-d" value="${w.workout_date}"></div><div><label>Godzina</label><input type="time" class="wm-t" value="${(w.workout_time || '').slice(0, 5)}"></div></div>${Object.entries(grp(w)).map(([n, ss]) => `<div class="ex"><div class="exh">${thumb(ss[0].exercises)}<b>${esc(n)}</b></div>${ss.map((s, i) => `<div class="set"><span>${i + 1}. plan ${planTxt(s)}</span>${setInputs(s, false)}</div>`).join('')}</div>`).join('')}<button class="alt" onclick="saveRes(this)">Zapisz wyniki</button></div>`;
+}
+async function saveRes(b) {
+  const by = collect(b.closest('.card'));
+  const rs = await Promise.all(Object.entries(by).map(([id, v]) => sb.from('sets').update(v).eq('id', id)));
+  if (rs.some(r => r.error)) return err(rs.find(r => r.error).error);
+  const card = b.closest('.card'), wd = card.querySelector('.wm-d');
+  if (wd && wd.value) {
+    const { error } = await sb.from('workouts').update({ workout_date: wd.value, workout_time: card.querySelector('.wm-t').value || null }).eq('id', card.dataset.w);
+    if (err(error)) return;
+    S.tday = wd.value;
+  }
+  S.w = await loadW(S.cl.id); drawDetail(); alert('Zapisane');
+}
+async function delW(id) {
+  if (!confirm('Usunąć ten trening?')) return;
+  const { error } = await sb.from('workouts').delete().eq('id', id);
+  if (!err(error)) { S.w = await loadW(S.cl.id); drawDetail(); }
+}
+function notesHTML() {
+  return `<div class="card"><textarea id="nt" rows="3" placeholder="Notatka o podopiecznym (widzisz ją tylko Ty)"></textarea><button onclick="addNote()">Dodaj notatkę</button></div>` + S.notes.map(n => `<div class="card"><div class="mut small">${new Date(n.created_at).toLocaleString('pl-PL')}</div><div class="note">${esc(n.content)}</div></div>`).join('');
+}
+async function addNote() {
+  const t = $('nt').value.trim(); if (!t) return;
+  const { error } = await sb.from('trainer_notes').insert({ client_id: S.cl.id, content: t });
+  if (err(error)) return;
+  S.notes = (await sb.from('trainer_notes').select('*').eq('client_id', S.cl.id).order('created_at', {ascending:false})).data || [];
+  drawDetail();
+}
+
+// ---------- PLAN (trener) ----------
+function pickerHTML(sel) {
+  const cur = S.ex.find(e => e.id === sel);
+  return `<div class="exsel" onclick="openPick(this)">${exLabel(cur)}</div><div class="pick" hidden><input placeholder="Szukaj ćwiczenia (np. wyciskanie, plecy, hantle)" oninput="filterPick(this)"><div class="res"></div></div>`;
+}
+function itemsHTML(d, edit) {
+  if (edit) return sortedItems(d).map(i => { const t = i.exercises?.timed; return `<div class="set" data-item="${i.id}" data-timed="${t ? 1 : ''}"><span class="exh">${thumb(i.exercises)}<b style="color:var(--tx)">${esc(i.exercises?.name)}</b></span><span class="in"><input value="${i.sets}" placeholder="serie" inputmode="numeric" onchange="saveItem(this)"><input value="${t ? (i.duration_sec != null ? Math.floor(i.duration_sec / 60) : '') : (i.reps != null ? rr(i.reps, i.reps_max) : '')}" placeholder="${t ? 'min' : 'powt.'}" onchange="saveItem(this)"><input value="${t ? (i.duration_sec != null ? i.duration_sec % 60 : '') : (i.weight_kg ?? '')}" placeholder="${t ? 'sek' : 'kg'}" inputmode="decimal" onchange="saveItem(this)"><button class="ghost" onclick="delItem('${i.id}')">✕</button></span></div>`; }).join('') || '<p class="mut small">Brak ćwiczeń.</p>';
+  return sortedItems(d).map(i => `<div class="set"><span class="exh">${thumb(i.exercises)}<span><b style="color:var(--tx)">${esc(i.exercises?.name)}</b><div>${i.sets} × ${i.exercises?.timed ? fmtT(i.duration_sec) : rr(i.reps, i.reps_max) + (i.weight_kg != null ? ' @ ' + i.weight_kg + ' kg' : '')}</div></span></span></div>`).join('') || '<p class="mut small">Brak ćwiczeń.</p>';
+}
+function planEditHTML() {
+  return `<div class="card"><label>Nowy dzień planu</label><input id="dn" placeholder="np. Dzień A, klatka i triceps"><button onclick="addDay()">Dodaj dzień</button><p class="mut small">Serie, powtórzenia (np. 8-12) lub minuty oraz kg lub sekundy przy ćwiczeniach możesz poprawiać wprost, zapisują się same.</p></div>` +
+    (S.p.map(d => `<div class="card"><div class="row"><input class="dname" value="${esc(d.name)}" onchange="renameDay('${d.id}',this.value)"><button class="ghost" onclick="copyDay('${d.id}')">Kopiuj</button><button class="ghost" onclick="delDay('${d.id}')">Usuń</button></div>${itemsHTML(d, true)}<div class="srow" data-ex="${S.ex[0]?.id || ''}" data-day="${d.id}">${pickerHTML(S.ex[0]?.id)}<div class="g3"><input placeholder="serie" inputmode="numeric" value="3"><input placeholder="powt. (np. 8-12)"><input placeholder="kg" inputmode="decimal"></div><button class="alt" onclick="addItem(this)">+ Dodaj ćwiczenie do dnia</button></div></div>`).join('') || '<p class="mut">Plan jest pusty. Dodaj pierwszy dzień powyżej.</p>') + copyCard();
+}
+async function refreshPlan() { S.p = await loadP(S.cl.id); drawDetail(); }
+async function addDay() {
+  const n = $('dn').value.trim(); if (!n) return;
+  const { error } = await sb.from('plan_days').insert({ client_id: S.cl.id, name: n, position: S.p.length });
+  if (!err(error)) refreshPlan();
+}
+async function delDay(id) {
+  if (!confirm('Usunąć cały dzień planu?')) return;
+  const { error } = await sb.from('plan_days').delete().eq('id', id);
+  if (!err(error)) refreshPlan();
+}
+async function addItem(b) {
+  const r = b.closest('.srow'), i = r.querySelectorAll('.g3 input'), d = S.p.find(x => x.id === r.dataset.day), e = S.ex.find(x => x.id === r.dataset.ex);
+  if (!e) return alert('Wybierz ćwiczenie');
+  const o = { day_id: d.id, exercise_id: e.id, position: (d.plan_items || []).length, sets: num(i[0].value) || 1 };
+  if (e.timed) o.duration_sec = parseT(i[1].value, i[2].value); else { o.reps = rng(i[1].value)[0]; o.reps_max = rng(i[1].value)[1]; o.weight_kg = num(i[2].value); }
+  const { error } = await sb.from('plan_items').insert(o);
+  if (!err(error)) refreshPlan();
+}
+async function delItem(id) {
+  const { error } = await sb.from('plan_items').delete().eq('id', id);
+  if (!err(error)) refreshPlan();
+}
+
+// ---------- TRENING (podopieczny) ----------
+const draft = () => S.w.find(w => w.status === 'draft');
+async function reloadLog() { S.w = await loadW(S.cl.id); drawClient(); }
+function logHTML() {
+  const w = draft();
+  if (!w) return `<div class="card"><p>Nie masz rozpoczętego treningu.</p><button onclick="startOwn()">Własny trening</button><p class="mut small">Albo wybierz dzień w zakładce Plan i kliknij "Zacznij ten dzień".</p></div>`;
+  return `<div class="card"><div class="row"><b>${esc(w.title || 'Trening')}</b><button class="ghost" onclick="delDraft('${w.id}')">Usuń</button></div><div class="g2"><div><label>Data treningu</label><input type="date" id="wm_d" value="${w.workout_date}" onchange="saveWMeta('${w.id}')"></div><div><label>Godzina</label><input type="time" id="wm_t" value="${(w.workout_time || '').slice(0, 5)}" onchange="saveWMeta('${w.id}')"></div></div><div class="timer"><span data-wt="${w.id}">${fmtHMS(wtSec(w.id))}</span><button class="alt" data-wtb="${w.id}" onclick="wtToggle('${w.id}')">${wtGet(w.id).start ? 'Pauza' : 'Start'}</button><button class="ghost" onclick="wtReset('${w.id}')">Reset</button></div><p class="mut small">Wpisuj wyniki, zapisują się same. Serię możesz poprawić albo usunąć (✕). Na końcu wyślij trening trenerowi.</p></div>` +
+    Object.entries(grp(w)).map(([n, ss]) => `<div class="card"><div class="exh">${thumb(ss[0].exercises)}<b>${esc(n)}</b></div>${ss.map((s, i) => `<div class="set"><span>${i + 1}. plan ${planTxt(s)}</span>${setInputs(s, true)}</div>`).join('')}<button class="alt" onclick="addSet('${w.id}','${ss[0].exercise_id}')">+ seria</button></div>`).join('') +
+    `<div class="card srow" data-ex="${S.ex[0]?.id || ''}"><b>Dodaj ćwiczenie</b>${pickerHTML(S.ex[0]?.id)}<button class="alt" onclick="addEx('${w.id}',this)">Dodaj</button></div><button onclick="submitDraft('${w.id}')">Wyślij trening do trenera</button>`;
+}
+async function startRoutine(id) {
+  if (draft()) { alert('Masz już rozpoczęty trening. Dokończ go albo usuń w zakładce Trening.'); S.tab = 'log'; return drawClient(); }
+  const d = S.p.find(x => x.id === id);
+  const { data: w, error } = await sb.from('workouts').insert({ client_id: S.cl.id, workout_date: iso(new Date()), workout_time: nowT(), title: d.name, source: 'client', status: 'draft', plan_day_id: id }).select().single();
+  if (err(error)) return;
+  wtSet(w.id, { acc: 0, start: Date.now() });
+  const sets = []; sortedItems(d).forEach(i => { for (let k = 1; k <= i.sets; k++) sets.push({ workout_id: w.id, exercise_id: i.exercise_id, set_number: k, planned_reps: i.reps, planned_reps_max: i.reps_max, planned_weight_kg: i.weight_kg, planned_duration_sec: i.duration_sec }); });
+  if (sets.length) { const { error: e2 } = await sb.from('sets').insert(sets); if (err(e2)) return; }
+  S.tab = 'log'; reloadLog();
+}
+async function startOwn() {
+  const { data: w, error } = await sb.from('workouts').insert({ client_id: S.cl.id, workout_date: iso(new Date()), workout_time: nowT(), title: 'Własny trening', source: 'client', status: 'draft' }).select().single();
+  if (!err(error)) { wtSet(w.id, { acc: 0, start: Date.now() }); reloadLog(); }
+}
+async function saveSet(i) {
+  const { error } = await sb.from('sets').update(collect(i.closest('.set'))[i.dataset.s]).eq('id', i.dataset.s); err(error);
+}
+async function addSet(wid, ex) {
+  const w = S.w.find(x => x.id === wid), n = Math.max(0, ...(w.sets || []).filter(s => s.exercise_id === ex).map(s => s.set_number)) + 1;
+  const { error } = await sb.from('sets').insert({ workout_id: wid, exercise_id: ex, set_number: n });
+  if (!err(error)) reloadLog();
+}
+async function addEx(wid, b) {
+  const ex = b.closest('.srow').dataset.ex; if (!ex) return;
+  const { error } = await sb.from('sets').insert({ workout_id: wid, exercise_id: ex, set_number: 1 });
+  if (!err(error)) reloadLog();
+}
+async function delDraft(id) {
+  if (!confirm('Usunąć ten trening?')) return;
+  const { error } = await sb.from('workouts').delete().eq('id', id);
+  if (!err(error)) reloadLog();
+}
+async function submitDraft(id) {
+  if (!confirm('Wysłać trening trenerowi? Potem nie da się go edytować.')) return;
+  const by = collect(document);
+  const rs = await Promise.all(Object.entries(by).map(([sid, v]) => sb.from('sets').update(v).eq('id', sid)));
+  if (rs.some(r => r.error)) return err(rs.find(r => r.error).error);
+  const { error } = await sb.from('workouts').update({ status: 'submitted', submitted_at: new Date().toISOString(), total_sec: wtSec(id) || null }).eq('id', id);
+  if (err(error)) return;
+  try { localStorage.removeItem('wt_' + id); } catch (e) {}
+  S.tab = 'hist'; await reloadLog(); alert('Trening wysłany do trenera');
+}
+
+// ---------- DIETA (cele od trenera, posiłki od podopiecznego) ----------
+const tgOn = d => S.nut.find(x => x.valid_from <= d && (!x.valid_to || x.valid_to >= d));
+const sumM = (a, k) => Math.round(a.reduce((x, n) => x + (n[k] || 0), 0) * 10) / 10;
+const period = x => `od ${x.valid_from}${x.valid_to ? ' do ' + x.valid_to : ''}`;
+function mealsHTML(canDel) {
+  const days = {}; S.meals.forEach(m => (days[m.logged_on] ??= []).push(m));
+  const legend = S.meals.length ? '<p class="mut small">B = białko, W = węglowodany, T = tłuszcze (wszystko w g, kcal w kcal)</p>' : '';
+  return legend + (Object.entries(days).map(([d, a]) => {
+    a.sort((x, y) => x.created_at < y.created_at ? -1 : 1);
+    const tg = tgOn(d), hasS = a.some(m => m.salt_g != null), hasF = a.some(m => m.fiber_g != null);
+    const cols = [['kcal', 'kcal'], ['protein_g', 'B'], ['carbs_g', 'W'], ['fat_g', 'T']].concat(hasS ? [['salt_g', 'Sól']] : [], hasF ? [['fiber_g', 'Błonnik']] : []);
+    const x = canDel ? '<td></td>' : '';
+    return `<div class="card"><b>${d}</b><div class="tbl"><table><tr><th>Posiłek</th>${cols.map(([, l]) => `<th>${l}</th>`).join('')}${canDel ? '<th></th>' : ''}</tr>` +
+      a.map((n, i) => `<tr><td>${esc(n.name || 'Posiłek ' + (i + 1))}</td>${cols.map(([k]) => `<td>${n[k] ?? ''}</td>`).join('')}${canDel ? `<td><button class="ghost" onclick="delMeal('${n.id}')">✕</button></td>` : ''}</tr>`).join('') +
+      `<tr class="tot"><td>Razem</td>${cols.map(([k]) => `<td>${sumM(a, k)}</td>`).join('')}${x}</tr>` +
+      (tg ? `<tr class="tg"><td>Cel</td>${cols.map(([k]) => `<td>${tg[k] ?? ''}</td>`).join('')}${x}</tr>` : '') + '</table></div></div>';
+  }).join('') || '<p class="mut">Brak posiłków.</p>');
+}
+function dietHTML() {
+  const td = iso(new Date()), cur = tgOn(td);
+  const box = (v, l, t) => `<div class="stat"><b>${v ?? '–'}${t != null ? ' / ' + t : ''}</b>${l}</div>`;
+  const note = x => x.note ? `<p class="mut small">${esc(x.note)}</p>` : '';
+  if (S.role === 'client') {
+    const today = S.meals.filter(m => m.logged_on === td);
+    return '<h3>Twój cel na dziś (zjedzone / cel)</h3>' + (cur ? `<div class="card"><div class="g2">${box(sumM(today, 'kcal'), 'kcal', cur.kcal)}${box(sumM(today, 'protein_g'), 'białko (g)', cur.protein_g)}${box(sumM(today, 'carbs_g'), 'węglowodany (g)', cur.carbs_g)}${box(sumM(today, 'fat_g'), 'tłuszcze (g)', cur.fat_g)}</div>${note(cur)}<p class="mut small">Cel obowiązuje ${period(cur)}</p></div>` : '<p class="mut">Trener nie ustawił jeszcze celu na ten okres.</p>') +
+      `<div class="card"><b>Dodaj posiłek</b><label>Data</label><input id="ml_d" type="date" value="${td}"><label>Nazwa (opcjonalnie)</label><input id="ml_n" placeholder="np. owsianka z bananem"><div class="g2"><div><label>Kcal</label><input id="ml_kcal" inputmode="decimal"></div><div><label>Białko (g)</label><input id="ml_protein_g" inputmode="decimal"></div><div><label>Węglowodany (g)</label><input id="ml_carbs_g" inputmode="decimal"></div><div><label>Tłuszcze (g)</label><input id="ml_fat_g" inputmode="decimal"></div><div><label>Sól (g)</label><input id="ml_salt_g" inputmode="decimal"></div><div><label>Błonnik (g)</label><input id="ml_fiber_g" inputmode="decimal"></div></div><button onclick="addMeal()">Dodaj posiłek</button></div>` + avgCard() + '<h3>Wpisane posiłki</h3>' + mealsHTML(true);
+  }
+  return `<div class="card"><b>Ustaw cel na okres</b><div class="g2"><div><label>Od</label><input id="nd" type="date" value="${td}"></div><div><label>Do (opcjonalnie)</label><input id="nto" type="date"></div><div><label>Kcal</label><input id="n_kcal" inputmode="decimal"></div><div><label>Białko (g)</label><input id="n_protein_g" inputmode="decimal"></div><div><label>Węglowodany (g)</label><input id="n_carbs_g" inputmode="decimal"></div><div><label>Tłuszcze (g)</label><input id="n_fat_g" inputmode="decimal"></div></div><label>Notatka (opcjonalnie)</label><input id="nn" placeholder="np. redukcja, tydzień 1"><button onclick="addTarget()">Zapisz cel</button></div>` +
+    (cur ? `<h3>Aktualny cel</h3><div class="card"><div class="g2">${box(cur.kcal, 'kcal')}${box(cur.protein_g, 'białko (g)')}${box(cur.carbs_g, 'węglowodany (g)')}${box(cur.fat_g, 'tłuszcze (g)')}</div>${note(cur)}<p class="mut small">Obowiązuje ${period(cur)}</p></div>` : '') +
+    avgCard() + '<h3>Co zjadł podopieczny</h3>' + mealsHTML(false) +
+    (S.nut.length ? '<h3>Historia celów</h3>' + S.nut.map(x => `<div class="card"><div class="row"><b>${period(x)}</b><button class="ghost" onclick="delTarget('${x.id}')">Usuń</button></div><div class="mut small">${x.kcal ?? '–'} kcal, B ${x.protein_g ?? '–'}, W ${x.carbs_g ?? '–'}, T ${x.fat_g ?? '–'}${x.note ? ' (' + esc(x.note) + ')' : ''}</div></div>`).join('') : '');
+}
+async function reloadNut() {
+  [S.nut, S.meals] = await Promise.all([loadN(S.cl.id), loadML(S.cl.id)]);
+  S.role === 'trainer' ? drawDetail() : drawClient();
+}
+async function addTarget() {
+  const r = { client_id: S.cl.id, valid_from: $('nd').value, valid_to: $('nto').value || null, note: $('nn').value.trim() || null, kcal: num($('n_kcal').value), protein_g: num($('n_protein_g').value), carbs_g: num($('n_carbs_g').value), fat_g: num($('n_fat_g').value) };
+  if (r.kcal == null && r.protein_g == null && r.carbs_g == null && r.fat_g == null) return alert('Wpisz kcal lub makroskładniki');
+  if (r.valid_to && r.valid_to < r.valid_from) return alert('Data "Do" nie może być wcześniejsza niż "Od"');
+  const { error } = await sb.from('nutrition_targets').insert(r);
+  if (!err(error)) reloadNut();
+}
+async function delTarget(id) {
+  const { error } = await sb.from('nutrition_targets').delete().eq('id', id);
+  if (!err(error)) reloadNut();
+}
+async function addMeal() {
+  const name = $('ml_n').value.trim() || null;
+  const r = { client_id: S.cl.id, logged_on: $('ml_d').value, name };
+  ['kcal', 'protein_g', 'carbs_g', 'fat_g', 'salt_g', 'fiber_g'].forEach(k => r[k] = num($('ml_' + k).value));
+  if (['kcal', 'protein_g', 'carbs_g', 'fat_g', 'salt_g', 'fiber_g'].every(k => r[k] == null)) return alert('Wpisz kcal lub makroskładniki');
+  const { error } = await sb.from('nutrition_logs').insert(r);
+  if (!err(error)) reloadNut();
+}
+async function delMeal(id) {
+  const { error } = await sb.from('nutrition_logs').delete().eq('id', id);
+  if (!err(error)) reloadNut();
+}
+
+// ---------- SERIE, TIMERY ----------
+function collect(root) {
+  const by = {};
+  root.querySelectorAll('[data-s]').forEach(i => { const o = (by[i.dataset.s] ??= {}), f = i.dataset.f; if (f === 'min' || f === 'sec') o['_' + f] = i.value; else o[f] = num(i.value); });
+  Object.values(by).forEach(o => { if ('_min' in o || '_sec' in o) { o.duration_sec = parseT(o._min, o._sec); delete o._min; delete o._sec; } });
+  return by;
+}
+function syncKind(row) {
+  const e = S.ex.find(x => x.id === row.dataset.ex), t = !!e?.timed, g = row.querySelector('.g3, .g4');
+  if (!g) return;
+  const i = g.querySelectorAll('input');
+  if (g.classList.contains('g3')) { i[1].placeholder = t ? 'min' : 'powt. (np. 8-12)'; i[2].placeholder = t ? 'sek' : 'kg'; }
+  else ((t ? ['plan min', 'plan sek', 'min', 'sek'] : ['plan powt. (8-12)', 'plan kg', 'powt.', 'kg'])).forEach((p, k) => i[k].placeholder = p);
+}
+async function delSet(id) {
+  if (!confirm('Usunąć tę serię?')) return;
+  const { error } = await sb.from('sets').delete().eq('id', id);
+  if (err(error)) return;
+  S.w = await loadW(S.cl.id); S.role === 'trainer' ? drawDetail() : drawClient();
+}
+async function reopen(id) {
+  if (draft()) return alert('Masz już rozpoczęty trening. Dokończ go albo usuń.');
+  if (!confirm('Cofnąć wysłanie i poprawić trening? Trener nie zobaczy go, dopóki znów go nie wyślesz.')) return;
+  const { error } = await sb.from('workouts').update({ status: 'draft' }).eq('id', id);
+  if (err(error)) return;
+  S.tab = 'log'; reloadLog();
+}
+const TM = {};
+function toggleTm(b) {
+  const id = b.dataset.tm;
+  if (TM[id]) {
+    const sec = Math.round((Date.now() - TM[id]) / 1000); delete TM[id];
+    const r = b.closest('.set'), m = r.querySelector('[data-f="min"]');
+    m.value = Math.floor(sec / 60); r.querySelector('[data-f="sec"]').value = sec % 60; b.textContent = '▶';
+    if (b.dataset.auto) saveSet(m);
+  } else TM[id] = Date.now();
+}
+const wtGet = id => { try { return JSON.parse(localStorage.getItem('wt_' + id)) || { acc: 0, start: null }; } catch (e) { return { acc: 0, start: null }; } };
+const wtSet = (id, v) => { try { localStorage.setItem('wt_' + id, JSON.stringify(v)); } catch (e) {} };
+const wtSec = id => { const v = wtGet(id); return v.acc + (v.start ? Math.floor((Date.now() - v.start) / 1000) : 0); };
+function wtToggle(id) {
+  const v = wtGet(id);
+  if (v.start) { v.acc += Math.floor((Date.now() - v.start) / 1000); v.start = null; } else v.start = Date.now();
+  wtSet(id, v); wtTick();
+}
+function wtReset(id) { if (confirm('Wyzerować czas treningu?')) { wtSet(id, { acc: 0, start: null }); wtTick(); } }
+function wtTick() {
+  document.querySelectorAll('[data-wt]').forEach(e => { e.textContent = fmtHMS(wtSec(e.dataset.wt)); });
+  document.querySelectorAll('[data-wtb]').forEach(b => { b.textContent = wtGet(b.dataset.wtb).start ? 'Pauza' : 'Start'; });
+  document.querySelectorAll('[data-tm]').forEach(b => { const t = TM[b.dataset.tm]; if (t) b.textContent = '⏹ ' + fmtT(Math.floor((Date.now() - t) / 1000)); });
+}
+setInterval(wtTick, 500);
+
+// ---------- KOPIOWANIE SERII, USUWANIE PODOPIECZNEGO ----------
+async function copySet(id, btn) {
+  const card = btn.closest('.card'), row = btn.closest('.set'), by = collect(card);
+  await Promise.all(Object.entries(by).map(([sid, v]) => sb.from('sets').update(v).eq('id', sid)));
+  const all = S.w.flatMap(w => w.sets || []), s0 = all.find(x => x.id === id), src = by[id] || {};
+  const has = src.reps != null || src.weight_kg != null || src.duration_sec != null;
+  const v = has ? { reps: src.reps ?? null, weight_kg: src.weight_kg ?? null, duration_sec: src.duration_sec ?? null } : { reps: s0.planned_reps, weight_kg: s0.planned_weight_kg, duration_sec: s0.planned_duration_sec };
+  const next = row.nextElementSibling; let error;
+  if (next && next.classList.contains('set')) ({ error } = await sb.from('sets').update(v).eq('id', next.querySelector('[data-s]').dataset.s));
+  else {
+    const w = S.w.find(x => (x.sets || []).some(y => y.id === id));
+    const n = Math.max(0, ...w.sets.filter(y => y.exercise_id === s0.exercise_id).map(y => y.set_number)) + 1;
+    ({ error } = await sb.from('sets').insert({ workout_id: w.id, exercise_id: s0.exercise_id, set_number: n, planned_reps: s0.planned_reps, planned_reps_max: s0.planned_reps_max, planned_weight_kg: s0.planned_weight_kg, planned_duration_sec: s0.planned_duration_sec, ...v }));
+  }
+  if (err(error)) return;
+  S.w = await loadW(S.cl.id); S.role === 'trainer' ? drawDetail() : drawClient();
+}
+async function delClient() {
+  const c = S.cl, a = prompt('Usunąć podopiecznego "' + c.full_name + '" razem z całą historią (plan, treningi, notatki, pomiary, dieta)? Tego nie da się cofnąć. Wpisz USUN, aby potwierdzić.');
+  if ((a || '').trim().toLowerCase().replace('ń', 'n') !== 'usun') return;
+  const { error } = await sb.from('clients').delete().eq('id', c.id);
+  if (!err(error)) trainerHome();
+}
+
+// ---------- ŚREDNIE W DIECIE ----------
+function avgBody() {
+  if (S.avF > S.avT) return '<p class="mut small">Data "Od" jest późniejsza niż "Do".</p>';
+  const m = S.meals.filter(x => x.logged_on >= S.avF && x.logged_on <= S.avT), days = new Set(m.map(x => x.logged_on)).size;
+  if (!days) return '<p class="mut small">Brak posiłków w wybranym okresie.</p>';
+  const tg = tgOn(iso(new Date()));
+  const rows = [['kcal', 'Kcal'], ['protein_g', 'Białko (g)'], ['carbs_g', 'Węglowodany (g)'], ['fat_g', 'Tłuszcze (g)'], ['salt_g', 'Sól (g)'], ['fiber_g', 'Błonnik (g)']].filter(([k]) => m.some(x => x[k] != null));
+  return `<p class="mut small">Średnia z ${days} ${days === 1 ? 'dnia' : 'dni'} z wpisami (suma z dnia podzielona przez liczbę takich dni).</p><div class="tbl"><table><tr><th>Składnik</th><th>Średnia</th>${tg ? '<th>Cel</th>' : ''}</tr>${rows.map(([k, l]) => `<tr><td>${l}</td><td><b>${Math.round(sumM(m, k) / days * 10) / 10}</b></td>${tg ? `<td>${tg[k] ?? ''}</td>` : ''}</tr>`).join('')}</table></div>`;
+}
+function avgCard() {
+  if (!S.avF) { const d = new Date(); d.setDate(d.getDate() - 6); S.avF = iso(d); S.avT = iso(new Date()); }
+  return `<div class="card"><b>Średnie dzienne</b><div class="g2"><div><label>Od</label><input type="date" id="av_f" value="${S.avF}" onchange="setAvgRange()"></div><div><label>Do</label><input type="date" id="av_t" value="${S.avT}" onchange="setAvgRange()"></div></div><div class="g4"><button class="alt" onclick="avgPreset(7)">7 dni</button><button class="alt" onclick="avgPreset(14)">14 dni</button><button class="alt" onclick="avgPreset(30)">30 dni</button><button class="alt" onclick="avgPreset(0)">Wszystko</button></div><div id="avg">${avgBody()}</div></div>`;
+}
+function setAvgRange() { S.avF = $('av_f').value || S.avF; S.avT = $('av_t').value || S.avT; $('avg').innerHTML = avgBody(); }
+function avgPreset(n) {
+  const td = iso(new Date()); let f;
+  if (n) { const d = new Date(); d.setDate(d.getDate() - (n - 1)); f = iso(d); }
+  else f = S.meals.reduce((a, x) => x.logged_on < a ? x.logged_on : a, td);
+  S.avF = f; S.avT = td; $('av_f').value = f; $('av_t').value = td; $('avg').innerHTML = avgBody();
+}
+
+// ---------- KALENDARZ TRENERA, PLANOWANIE, KOPIOWANIE PLANU ----------
+const nowT = () => new Date().toTimeString().slice(0, 5);
+const wDone = w => (w.sets || []).some(isDone);
+function trainerCal() {
+  const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() + S.tcal);
+  const y = d.getFullYear(), m = d.getMonth(), days = new Date(y, m + 1, 0).getDate(), off = (d.getDay() + 6) % 7;
+  const real = S.w.filter(w => w.status !== 'draft');
+  const done = new Set(real.filter(wDone).map(w => w.workout_date)), pl = new Set(real.filter(w => !wDone(w)).map(w => w.workout_date));
+  let c = ''; for (let i = 0; i < off; i++) c += '<i></i>';
+  for (let i = 1; i <= days; i++) { const k = `${y}-${String(m + 1).padStart(2, '0')}-${String(i).padStart(2, '0')}`; c += `<i class="${done.has(k) ? 'on' : pl.has(k) ? 'pl' : ''}${k === S.tday ? ' sel' : ''}" onclick="pickDay('${k}',this)">${i}</i>`; }
+  return `<div class="card"><div class="row"><button class="ghost" onclick="S.tcal--;drawDetail()">‹</button><b>${d.toLocaleDateString('pl-PL', {month:'long', year:'numeric'})}</b><button class="ghost" onclick="S.tcal++;drawDetail()">›</button></div><div class="cal"><u>Pn</u><u>Wt</u><u>Śr</u><u>Cz</u><u>Pt</u><u>So</u><u>Nd</u>${c}</div><p class="mut small">Zielony dzień: wykonany trening (także od podopiecznego). Niebieska ramka: zaplanowany. Kliknij dzień, żeby zobaczyć szczegóły.</p></div>`;
+}
+function dayHTML() {
+  const ws = S.w.filter(w => w.status !== 'draft' && w.workout_date === S.tday);
+  return `<h3>${S.tday}</h3>` + (ws.map(w => workoutCard(w)).join('') || '<p class="mut">Brak treningów tego dnia.</p>');
+}
+function pickDay(k, el) {
+  S.tday = k;
+  document.querySelectorAll('.cal i.sel').forEach(x => x.classList.remove('sel'));
+  el.classList.add('sel');
+  $('dayview').innerHTML = dayHTML();
+  const wd = $('wd'); if (wd) wd.value = k;
+}
+function planManyHTML() {
+  if (!S.p.length) return '<details class="card"><summary>Zaplanuj treningi</summary><p class="mut small">Najpierw dodaj dni planu w zakładce Plan.</p></details>';
+  return '<details class="card"><summary>Zaplanuj treningi na kilka dni</summary><p class="mut small">Każdy wiersz to jeden trening: data i dzień planu. Przycisk "+ dzień" dodaje kolejną datę i podpowiada następny dzień planu.</p><div id="pm"></div><button class="alt" onclick="pmAdd()">+ dzień</button><button onclick="pmSave()">Zaplanuj</button></details>';
+}
+function pmAdd() {
+  const box = $('pm'); if (!box) return;
+  const rows = box.querySelectorAll('.pmrow'), last = rows[rows.length - 1];
+  let date = S.tday || iso(new Date()), idx = 0;
+  if (last) { const d = new Date(last.querySelector('input').value + 'T12:00:00'); d.setDate(d.getDate() + 1); date = iso(d); idx = (last.querySelector('select').selectedIndex + 1) % S.p.length; }
+  const r = document.createElement('div'); r.className = 'pmrow';
+  r.innerHTML = `<input type="date" value="${date}"><select>${S.p.map((d, k) => `<option value="${d.id}" ${k === idx ? 'selected' : ''}>${esc(d.name)}</option>`).join('')}</select><button class="ghost" onclick="this.closest('.pmrow').remove()">✕</button>`;
+  box.appendChild(r);
+}
+async function pmSave() {
+  const items = [...document.querySelectorAll('.pmrow')].map(r => ({ date: r.querySelector('input').value, day: S.p.find(d => d.id === r.querySelector('select').value) })).filter(x => x.date && x.day);
+  if (!items.length) return alert('Dodaj przynajmniej jeden dzień');
+  const { data: ws, error } = await sb.from('workouts').insert(items.map(x => ({ client_id: S.cl.id, workout_date: x.date, title: x.day.name, source: 'trainer', status: 'planned', plan_day_id: x.day.id }))).select();
+  if (err(error)) return;
+  const sets = [];
+  ws.forEach((w, k) => sortedItems(items[k].day).forEach(i => { for (let n = 1; n <= i.sets; n++) sets.push({ workout_id: w.id, exercise_id: i.exercise_id, set_number: n, planned_reps: i.reps, planned_reps_max: i.reps_max, planned_weight_kg: i.weight_kg, planned_duration_sec: i.duration_sec }); }));
+  if (sets.length) { const { error: e2 } = await sb.from('sets').insert(sets); if (err(e2)) return; }
+  S.tday = items[0].date; S.w = await loadW(S.cl.id); drawDetail(); alert('Zaplanowano treningów: ' + ws.length);
+}
+async function saveItem(el) {
+  const row = el.closest('.set'), i = row.querySelectorAll('input'), o = { sets: num(i[0].value) || 1 };
+  if (row.dataset.timed) o.duration_sec = parseT(i[1].value, i[2].value); else { o.reps = rng(i[1].value)[0]; o.reps_max = rng(i[1].value)[1]; o.weight_kg = num(i[2].value); }
+  const { error } = await sb.from('plan_items').update(o).eq('id', row.dataset.item);
+  if (!err(error)) S.p = await loadP(S.cl.id);
+}
+async function renameDay(id, name) {
+  name = name.trim(); if (!name) return;
+  const { error } = await sb.from('plan_days').update({ name }).eq('id', id);
+  if (!err(error)) S.p = await loadP(S.cl.id);
+}
+async function copyDayTo(d, cid, suffix) {
+  const { count } = await sb.from('plan_days').select('id', { count: 'exact', head: true }).eq('client_id', cid);
+  const { data: nd, error } = await sb.from('plan_days').insert({ client_id: cid, name: d.name + suffix, position: count || 0 }).select().single();
+  if (err(error)) return false;
+  const items = sortedItems(d).map(i => ({ day_id: nd.id, exercise_id: i.exercise_id, position: i.position, sets: i.sets, reps: i.reps, reps_max: i.reps_max, weight_kg: i.weight_kg, duration_sec: i.duration_sec }));
+  if (items.length) { const { error: e2 } = await sb.from('plan_items').insert(items); if (err(e2)) return false; }
+  return true;
+}
+async function copyDay(id) { if (await copyDayTo(S.p.find(x => x.id === id), S.cl.id, ' (kopia)')) refreshPlan(); }
+function copyCard() {
+  const o = S.clients.filter(c => c.id !== S.cl.id);
+  if (!o.length || !S.p.length) return '';
+  return `<div class="card"><b>Skopiuj cały plan do innego podopiecznego</b><select id="cp_to">${o.map(c => `<option value="${c.id}">${esc(c.full_name)}</option>`).join('')}</select><button class="alt" onclick="copyPlan()">Skopiuj plan</button></div>`;
+}
+async function copyPlan() {
+  const cid = $('cp_to').value, c = S.clients.find(x => x.id === cid);
+  if (!confirm('Skopiować cały plan (' + S.p.length + ' dni) do podopiecznego ' + c.full_name + '? Dni zostaną dodane do jego planu.')) return;
+  for (const d of S.p) if (!(await copyDayTo(d, cid, ''))) return;
+  alert('Plan skopiowany');
+}
+async function saveWMeta(id) {
+  const d = $('wm_d').value; if (!d) return;
+  const t = $('wm_t').value || null;
+  const { error } = await sb.from('workouts').update({ workout_date: d, workout_time: t }).eq('id', id);
+  if (!err(error)) { const w = S.w.find(x => x.id === id); w.workout_date = d; w.workout_time = t; }
+}
+async function startPlanned(id) {
+  if (draft()) { alert('Masz już rozpoczęty trening. Dokończ go albo usuń w zakładce Trening.'); S.tab = 'log'; return drawClient(); }
+  const { error } = await sb.from('workouts').update({ source: 'client', status: 'draft', workout_date: iso(new Date()), workout_time: nowT() }).eq('id', id);
+  if (err(error)) return;
+  wtSet(id, { acc: 0, start: Date.now() });
+  S.tab = 'log'; reloadLog();
+}
+
+// ---------- POMIARY (trener i podopieczny) ----------
+const MF = [['weight_kg','Waga (kg)'],['chest_cm','Klatka (cm)'],['waist_cm','Talia (cm)'],['hips_cm','Biodra (cm)'],['biceps_cm','Biceps (cm)'],['thigh_cm','Udo (cm)']];
+function bodyHTML() {
+  const cols = MF.filter(([k]) => S.meas.some(m => m[k] != null));
+  const short = l => l.replace(/ \((kg|cm)\)/, '');
+  const d = k => {
+    const v = S.meas.filter(m => m[k] != null);
+    if (v.length < 2) return '';
+    const x = Math.round((v[0][k] - v[v.length - 1][k]) * 10) / 10;
+    return (x > 0 ? '+' : '') + x;
+  };
+  const table = S.meas.length ? `<div class="card"><b>Historia pomiarów</b><p class="mut small">Waga w kg, obwody w cm. Wiersz "Zmiana" to różnica między najnowszym a najstarszym pomiarem.</p><div class="tbl"><table><tr><th>Data</th>${cols.map(([, l]) => `<th>${short(l)}</th>`).join('')}<th></th></tr>${S.meas.map(m => `<tr><td style="white-space:nowrap">${m.measured_on}</td>${cols.map(([k]) => `<td>${m[k] ?? ''}</td>`).join('')}<td><button class="ghost" onclick="delMeas('${m.id}')">✕</button></td></tr>`).join('')}${S.meas.length > 1 ? `<tr class="tot"><td>Zmiana</td>${cols.map(([k]) => `<td>${d(k)}</td>`).join('')}<td></td></tr>` : ''}</table></div></div>` : '<p class="mut">Brak pomiarów.</p>';
+  return `<div class="card"><b>Nowy pomiar</b><label>Data</label><input id="md" type="date" value="${iso(new Date())}"><div class="g2">${MF.map(([k, l]) => `<div><label>${l}</label><input id="m_${k}" inputmode="decimal"></div>`).join('')}</div><button onclick="addMeas()">Zapisz pomiar</button></div>` + table;
+}
+async function delMeas(id) {
+  if (!confirm('Usunąć ten pomiar?')) return;
+  const { error } = await sb.from('measurements').delete().eq('id', id);
+  if (err(error)) return;
+  S.meas = await loadM(S.cl.id); S.role === 'trainer' ? drawDetail() : drawClient();
+}
+async function addMeas() {
+  const r = { client_id: S.cl.id, measured_on: $('md').value };
+  MF.forEach(([k]) => r[k] = num($('m_' + k).value));
+  const { error } = await sb.from('measurements').insert(r);
+  if (err(error)) return;
+  S.meas = await loadM(S.cl.id);
+  S.role === 'trainer' ? drawDetail() : drawClient();
+}
+
+// ---------- PODOPIECZNY ----------
+async function clientHome() {
+  const { data } = await sb.from('clients').select('*').eq('user_id', S.uid).maybeSingle();
+  if (!data) {
+    app.innerHTML = `<div class="wrap">${head('Dołącz do trenera')}<div class="card"><p>Wpisz kod, który dostałeś od trenera.</p><input id="cd" placeholder="Kod" style="text-transform:uppercase"><button onclick="claim()">Dołącz</button></div></div>`;
+    return;
+  }
+  S.cl = data; S.tab = 'plan'; S.cal = 0;
+  S.w = await loadW(data.id); S.meas = await loadM(data.id); S.p = await loadP(data.id); S.nut = await loadN(data.id); S.meals = await loadML(data.id);
+  drawClient();
+}
+async function claim() {
+  const { error } = await sb.rpc('claim_client', { code: $('cd').value });
+  if (!err(error)) clientHome();
+}
+function drawClient() {
+  const t = S.tab;
+  const tabs = [['plan','📋','Plan'],['log','🏋️','Trening'],['hist','📅','Historia'],['body','📏','Ciało'],['diet','🍽️','Dieta']];
+  app.innerHTML = `<div class="wrap">${head('Cześć' + (S.prof.nickname ? ', ' + esc(S.prof.nickname) : '') + '!')}${t === 'plan' ? planHTML() : t === 'log' ? logHTML() : t === 'hist' ? histHTML() : t === 'diet' ? dietHTML() : bodyHTML()}</div><nav>${tabs.map(([k, i, l]) => `<button class="${t === k ? 'on' : ''}" onclick="S.tab='${k}';drawClient()"><span>${i}</span>${l}</button>`).join('')}</nav>`;
+}
+const planCard = w => `<div class="card"><b>${w.workout_date}${w.workout_time ? ' ' + w.workout_time.slice(0, 5) : ''} ${esc(w.title || '')}</b>${w.workout_date < iso(new Date()) ? ' <span class="badge" style="background:#ff6b6b">zaległy</span>' : ''}${Object.entries(grp(w)).map(([n, ss]) => `<div class="ex"><div class="exh">${thumb(ss[0].exercises)}<b>${esc(n)}</b></div>${ss.map((s, i) => `<div class="set"><span>Seria ${i + 1}</span><span>${planTxt(s)}</span></div>`).join('')}</div>`).join('')}${w.status === 'planned' ? `<button onclick="startPlanned('${w.id}')">Zacznij ten trening</button>` : ''}</div>`;
+function planHTML() {
+  const td = iso(new Date());
+  const up = S.w.filter(w => w.source !== 'client' && w.status !== 'draft' && !(w.sets || []).some(isDone) && (w.status === 'planned' || w.workout_date >= td)).sort((a, b) => a.workout_date < b.workout_date ? -1 : 1);
+  return (S.p.length ? S.p.map(d => `<div class="card"><b>${esc(d.name)}</b>${itemsHTML(d, false)}<button onclick="startRoutine('${d.id}')">Zacznij ten dzień</button></div>`).join('') : '<p class="mut">Trener nie dodał jeszcze planu treningowego.</p>') + (up.length ? '<h3>Zaplanowane przez trenera</h3>' + up.map(planCard).join('') : '');
+}
+function histHTML() {
+  const now = new Date(), td = iso(now);
+  const wk = new Date(now); wk.setDate(now.getDate() - ((now.getDay() + 6) % 7));
+  const ws = iso(wk), ms = td.slice(0, 8) + '01';
+  const sum = f => Math.round(S.w.filter(w => w.status !== 'draft' && f(w.workout_date)).reduce((a, w) => a + vol(w), 0));
+  const done = S.w.filter(w => w.status !== 'draft' && (w.sets || []).some(isDone));
+  return `<div class="g2"><div class="stat"><b>${sum(d => d === td)}</b>kg dziś</div><div class="stat"><b>${sum(d => d >= ws)}</b>kg w tym tygodniu</div><div class="stat"><b>${sum(d => d >= ms)}</b>kg w tym miesiącu</div><div class="stat"><b>${sum(() => true)}</b>kg łącznie</div></div>${calHTML(done)}${done.map(w => `<div class="card"><div class="row"><b>${w.workout_date}${w.workout_time ? ' ' + w.workout_time.slice(0, 5) : ''} ${esc(w.title || '')}</b><span class="mut">${w.total_sec ? fmtHMS(w.total_sec) + ', ' : ''}${Math.round(vol(w))} kg</span></div>${w.source === 'client' ? `<button class="alt" onclick="reopen('${w.id}')">Popraw trening</button>` : ''}${Object.entries(grp(w)).map(([n, ss]) => `<div class="ex"><div class="exh">${thumb(ss[0].exercises)}<b>${esc(n)}</b></div><div class="mut">${ss.filter(isDone).map(setRes).join('  ')}</div></div>`).join('')}</div>`).join('')}`;
+}
+function calHTML(done) {
+  const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() + S.cal);
+  const y = d.getFullYear(), m = d.getMonth(), days = new Date(y, m + 1, 0).getDate(), off = (d.getDay() + 6) % 7;
+  const set = new Set(done.map(w => w.workout_date)), pl = new Set(S.w.filter(w => w.source !== 'client' && w.status !== 'draft' && !(w.sets || []).some(isDone)).map(w => w.workout_date));
+  let c = ''; for (let i = 0; i < off; i++) c += '<i></i>';
+  for (let i = 1; i <= days; i++) { const k = `${y}-${String(m + 1).padStart(2, '0')}-${String(i).padStart(2, '0')}`; c += `<i class="${set.has(k) ? 'on' : pl.has(k) ? 'pl' : ''}">${i}</i>`; }
+  return `<div class="card"><div class="row"><button class="ghost" onclick="S.cal--;drawClient()">‹</button><b>${d.toLocaleDateString('pl-PL', {month:'long', year:'numeric'})}</b><button class="ghost" onclick="S.cal++;drawClient()">›</button></div><div class="cal"><u>Pn</u><u>Wt</u><u>Śr</u><u>Cz</u><u>Pt</u><u>So</u><u>Nd</u>${c}</div><p class="mut small">Zielony dzień: wykonany trening. Niebieska ramka: trening zaplanowany przez trenera.</p></div>`;
+}
+</script>
+</body>
+</html>
